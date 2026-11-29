@@ -25,7 +25,7 @@ CODE_PATTERN = re.compile(r"^[a-z0-9]{4,12}$")
 MAX_PARTY = 10
 
 WEDDING_DESCRIPTION = (
-    "Wedding: Friday, 12 February 2027, 9 am, Sri Ponnambalavaneswarar Kovil, Kochchikade. "
+    "Wedding: Friday, 12 February 2027, muhurtham 6.42 am to 10.15 am, Sri Ponnambalavaneswarar Kovil, Kochchikade. "
     "Reception: Saturday, 13 February 2027, 7 pm, Pegasus Reef Hotel, Wattala."
 )
 RECEPTION_DESCRIPTION = "Saturday, 13 February 2027, 7 pm onwards. Pegasus Reef Hotel, Wattala."
@@ -105,7 +105,7 @@ def render(template, guest):
         "title": f"Muralish & Loshini {occasion}",
         "og_title": f"{names}, you are invited | Muralish & Loshini | {occasion}",
         "description": WEDDING_DESCRIPTION if both else RECEPTION_DESCRIPTION,
-        "countdown": "2027-02-12T09:00:00+05:30" if both else "2027-02-13T19:00:00+05:30",
+        "countdown": "2027-02-12T06:42:00+05:30" if both else "2027-02-13T19:00:00+05:30",
         "invite_label": "Wedding and reception" if both else "Reception only",
         "hero_lead": "You are invited to the wedding & reception of" if both
         else "You are invited to the wedding reception of",

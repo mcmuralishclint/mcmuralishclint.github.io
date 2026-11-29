@@ -15,7 +15,7 @@ SAMPLE = (
     "cccc44,The Example Family,both,4\n"
 )
 WEDDING_ONLY_TEXT = ["Kovil", "Kochchikade", "12 February", "share.google", "Wedding Ceremony",
-                     "Wedding only", "Wedding and reception", "ceremony"]
+                     "Wedding only", "Wedding and reception", "ceremony", "Muhurtham", "muhurtham", "6.42"]
 TEMPLATE = (b.ROOT / "templates" / "invite.html").read_text(encoding="utf-8")
 
 
@@ -62,7 +62,7 @@ class RenderTests(unittest.TestCase):
     def test_wedding_page_has_both_events_and_four_choices(self):
         page = b.render(TEMPLATE, self.guests[0])
         for text in ("Dear Asha &amp; Ravi", "You are invited to the wedding &amp; reception of", "Wedding Ceremony", "Wedding Reception", "Kochchikade",
-                     "Pegasus Reef Hotel", 'data-countdown="2027-02-12T09:00:00+05:30"', 'id="party-field"'):
+                     "Pegasus Reef Hotel", 'data-countdown="2027-02-12T06:42:00+05:30"', "6.42 am to 10.15 am", "20270212T011200Z/20270212T044500Z", 'id="party-field"'):
             self.assertIn(text, page)
         self.assertEqual(page.count('name="attending"'), 4)
 
