@@ -125,6 +125,7 @@
     <div class="wrap">
       <p class="eyebrow">Your presence is a blessing</p>
       <h2>Guest RSVP</h2>
+      <p class="blurb">Kindly reply by 1 January 2027.</p>
       <form id="rsvp" novalidate>
         <div class="field">
           <label for="guest-name">Guest name</label>
@@ -158,6 +159,12 @@
           </div>
         </fieldset>
         <!--/if:couple-->
+        <!--if:group-->
+        <div class="field" id="party-field">
+          <label for="party-count">Number attending</label>
+          <select id="party-count" name="party"><!--party-options--></select>
+        </div>
+        <!--/if:group-->
         <div class="field">
           <label for="guest-message" id="message-label">Your blessings</label>
           <textarea id="guest-message" name="message"></textarea>
