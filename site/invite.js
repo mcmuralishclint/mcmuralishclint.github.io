@@ -7,6 +7,10 @@
   var petals = document.getElementById('petals');
   var page = document.body.dataset;
   var timer;
+  var jump = document.getElementById('rsvp-jump');
+  var reply = document.getElementById('reply');
+  var replied = false;
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ----- Falling petals ----- */
   function startPetals() {
@@ -102,6 +106,7 @@
     timer = setTimeout(function () {
       gate.hidden = true;
       musicBtn.hidden = false;
+      jump.hidden = replied;
       root.classList.remove('gated');
       names.focus({ preventScroll: true });
     }, 2300);
@@ -115,10 +120,25 @@
     gate.classList.remove('is-open');
     root.classList.add('gated');
   }
-  if (location.hash === '#invite') { gate.hidden = true; musicBtn.hidden = false; startPetals(); }
+  if (location.hash === '#invite') { gate.hidden = true; musicBtn.hidden = false; jump.hidden = false; startPetals(); }
   else { root.classList.add('gated'); hero.classList.add('pre'); }
   gate.addEventListener('click', openGate);
   document.getElementById('replay').addEventListener('click', showGate);
+
+  /* ----- Getting to the details and the reply form without hunting for them ----- */
+  function glide(e) {
+    var target = document.getElementById(this.getAttribute('href').slice(1));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+  document.getElementById('cue').addEventListener('click', glide);
+  jump.addEventListener('click', glide);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      jump.classList.toggle('away', entries[0].isIntersecting);
+    }, { rootMargin: '0px 0px -30% 0px' }).observe(reply);
+  }
 
   /* ----- Countdown to the first event on this invitation, in Sri Lanka time ----- */
   var target = Date.parse(page.countdown);
@@ -171,6 +191,8 @@
     sendBtn.disabled = true;
     say('', 'Sending your reply…');
     fetch(RSVP_URL, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+      replied = true;
+      jump.hidden = true;
       say('ok', coming
         ? 'Thank you, ' + name + '. Your reply is in, and we look forward to seeing you.'
         : 'Thank you for letting us know, ' + name + '. We will miss you.');
