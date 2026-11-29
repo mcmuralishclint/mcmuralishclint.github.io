@@ -12,6 +12,7 @@ SAMPLE = (
     "aaaa22,Asha & Ravi,both,2\n"
     "bbbb33,Meena,reception,1\n"
     ',"Mr & Mrs Example, and family",reception,2\n'
+    "cccc44,The Example Family,both,4\n"
 )
 WEDDING_ONLY_TEXT = ["Kovil", "Kochchikade", "12 February", "share.google", "Wedding Ceremony",
                      "Wedding only", "Wedding and reception", "ceremony"]
@@ -21,7 +22,7 @@ TEMPLATE = (b.ROOT / "templates" / "invite.html").read_text(encoding="utf-8")
 class ParseTests(unittest.TestCase):
     def test_reads_rows_and_quoted_commas(self):
         guests = b.parse_guests(SAMPLE)
-        self.assertEqual(len(guests), 3)
+        self.assertEqual(len(guests), 4)
         self.assertEqual(guests[2]["names"], "Mr & Mrs Example, and family")
         self.assertEqual(guests[0], {"code": "aaaa22", "names": "Asha & Ravi", "events": "both", "party": 2})
 
@@ -30,7 +31,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual([g["code"] for g in guests], ["abcd"])
 
     def test_bad_values_fail_without_naming_the_guest(self):
-        for bad in ("x,Meena,wedding,1", "x,Meena,both,3", ",,both,1", "a!,Meena,both,1"):
+        for bad in ("x,Meena,wedding,1", "x,Meena,both,0", "x,Meena,both,11", "x,Meena,both,two", ",,both,1", "a!,Meena,both,1"):
             with self.assertRaises(b.GuestListError) as caught:
                 b.parse_guests("code,names,events,party\n" + bad + "\n")
             self.assertNotIn("Meena", str(caught.exception))
@@ -50,7 +51,7 @@ class CodeTests(unittest.TestCase):
         self.assertEqual([g["code"] for g in guests[:2]], ["aaaa22", "bbbb33"])
         self.assertRegex(guests[2]["code"], r"^[a-z0-9]{6}$")
         self.assertEqual(b.assign_codes(guests), 0)
-        self.assertEqual(len({g["code"] for g in guests}), 3)
+        self.assertEqual(len({g["code"] for g in guests}), 4)
 
 
 class RenderTests(unittest.TestCase):
@@ -82,6 +83,18 @@ class RenderTests(unittest.TestCase):
     def test_headcount_only_for_couples(self):
         self.assertNotIn("party-field", b.render(TEMPLATE, self.guests[1]))
         self.assertIn("party-field", b.render(TEMPLATE, self.guests[2]))
+
+    def test_larger_parties_choose_a_headcount_up_to_their_size(self):
+        page = b.render(TEMPLATE, self.guests[3])
+        self.assertIn('<select id="party-count" name="party">', page)
+        self.assertEqual(page.count("<option"), 4)
+        self.assertIn('<option value="4" selected>4</option>', page)
+        self.assertNotIn("Both of us", page)
+        self.assertNotIn("party-count", b.render(TEMPLATE, self.guests[2]))
+
+    def test_every_page_asks_for_a_reply_by_the_first_of_january(self):
+        for guest in self.guests:
+            self.assertIn("Kindly reply by 1 January 2027.", b.render(TEMPLATE, guest))
 
     def test_pages_without_a_code_give_nothing_away(self):
         # The root page and the not-found page must not work as an invitation.

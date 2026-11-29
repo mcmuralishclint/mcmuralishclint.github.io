@@ -22,6 +22,7 @@ SITE_URL = "https://mcmuralishclint.github.io"
 COLUMNS = ["code", "names", "events", "party"]
 CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # no look-alikes (i, l, o, 0, 1)
 CODE_PATTERN = re.compile(r"^[a-z0-9]{4,12}$")
+MAX_PARTY = 10
 
 WEDDING_DESCRIPTION = (
     "Wedding: Friday, 12 February 2027, 9 am, Sri Ponnambalavaneswarar Kovil, Kochchikade. "
@@ -52,8 +53,8 @@ def parse_guests(text):
             raise GuestListError(f"Row {number}: 'names' is empty.")
         if events not in ("both", "reception"):
             raise GuestListError(f"Row {number}: 'events' must be 'both' or 'reception'.")
-        if party not in ("1", "2"):
-            raise GuestListError(f"Row {number}: 'party' must be 1 or 2.")
+        if not (party.isascii() and party.isdigit() and 1 <= int(party) <= MAX_PARTY):
+            raise GuestListError(f"Row {number}: 'party' must be a number from 1 to {MAX_PARTY}.")
         if code:
             if not CODE_PATTERN.match(code):
                 raise GuestListError(f"Row {number}: 'code' must be 4 to 12 letters or digits.")
@@ -88,7 +89,8 @@ def guest_url(code):
 def render(template, guest):
     """Render the invitation page for one guest."""
     both = guest["events"] == "both"
-    flags = {"both": both, "reception": not both, "couple": guest["party"] == 2}
+    party = guest["party"]
+    flags = {"both": both, "reception": not both, "couple": party == 2, "group": party > 2}
 
     def block(match):
         return match.group(2) if flags[match.group(1)] else ""
@@ -110,6 +112,9 @@ def render(template, guest):
         "invited_line": "You are invited to the wedding ceremony and the reception."
         if both else "You are invited to the wedding reception.",
     }
+    options = "".join(f'<option value="{n}"{" selected" if n == party else ""}>{n}</option>'
+                      for n in range(1, party + 1))
+    page = page.replace("<!--party-options-->", options)
     page = re.sub(r"\{\{(\w+)\}\}", lambda m: html.escape(values[m.group(1)], quote=True), page)
     if "<!--if:" in page or "<!--/if:" in page:
         raise ValueError("The template has an unmatched <!--if:...--> block.")
