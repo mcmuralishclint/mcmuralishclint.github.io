@@ -12,6 +12,17 @@
   var replied = false;
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ----- Names on the pond: keep them in the part of the gate that is on screen ----- */
+  /* The gate is as tall as the screen without the browser's toolbars, so a toolbar can cover its bottom.
+     Measure how much is covered and lift the names by that much; phones that size the viewport their own way are covered too. */
+  function fitPond() {
+    if (gate.hidden) return;
+    var covered = Math.max(0, Math.round(gate.getBoundingClientRect().height - window.innerHeight));
+    gate.style.setProperty('--covered', covered + 'px');
+  }
+  fitPond();
+  window.addEventListener('resize', fitPond);
+
   /* ----- Falling petals ----- */
   function startPetals() {
     if (petals.childNodes.length) return;

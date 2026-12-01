@@ -39,8 +39,8 @@ body { background: var(--ground); color: var(--ink); font-family: var(--body); f
 .dear { position: absolute; left: 50%; top: calc(var(--ring) + 34px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: max-content; max-width: 86%; margin: 0; padding: 7px 18px; border-radius: 22px; border: 1px solid var(--gold); background: rgba(251, 246, 234, .94); box-shadow: 0 4px 16px rgba(62, 42, 28, .16); font-family: var(--display); font-style: italic; font-weight: 500; font-size: clamp(18px, 5.4vw, 22px); line-height: 1.25; color: var(--maroon); text-align: center; text-wrap: balance; transition: opacity .4s; }
 .gate.is-open .ring, .gate.is-open .dear, .gate.is-open .pond { opacity: 0; }
 /* The names are written on the lotus pond: they sway with slow ripples and glints of light, as if lettered on the water. */
-/* The gate is as tall as the screen with the browser's toolbar hidden (100lvh), so while the toolbar shows it covers the bottom strip. The names sit above that strip (100lvh - 100svh), or at the bottom where those units are not known. */
-.pond { position: absolute; left: 0; bottom: 0; bottom: calc(100lvh - 100svh); width: 100%; height: 22.5%; overflow: visible; pointer-events: none; transition: opacity .4s; }
+/* The gate is as tall as the screen with the browser's toolbar hidden (100lvh), so while the toolbar shows it covers the bottom strip. The script measures that strip and sets --covered; until it runs, the names sit 100lvh - 100svh up, or at the bottom where those units are not known. */
+.pond { position: absolute; left: 0; bottom: 0; bottom: calc(100lvh - 100svh); bottom: var(--covered, calc(100lvh - 100svh)); width: 100%; height: 22.5%; overflow: visible; pointer-events: none; transition: opacity .4s; }
 .pond * { transform-box: fill-box; transform-origin: center; }
 .pond text { font-family: var(--display); font-style: italic; font-weight: 500; text-anchor: middle; fill: #FFF6DC; paint-order: stroke; stroke: rgba(24, 62, 58, .45); stroke-width: 3px; stroke-linejoin: round; }
 .pond .weds { fill: #F6DC8E; stroke-width: 2.4px; }
