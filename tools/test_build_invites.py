@@ -13,6 +13,7 @@ SAMPLE = (
     "bbbb33,Meena,reception,1\n"
     ',"Mr & Mrs Example, and family",reception,2\n'
     "cccc44,The Example Family,both,4\n"
+    "dddd55,Kamala,wedding,1\n"
 )
 WEDDING_ONLY_TEXT = ["Kovil", "Kochchikade", "12 February", "share.google", "Wedding Ceremony",
                      "Wedding only", "Wedding and reception", "ceremony", "Muhurtham", "muhurtham", "6.42"]
@@ -22,7 +23,7 @@ TEMPLATE = (b.ROOT / "templates" / "invite.html").read_text(encoding="utf-8")
 class ParseTests(unittest.TestCase):
     def test_reads_rows_and_quoted_commas(self):
         guests = b.parse_guests(SAMPLE)
-        self.assertEqual(len(guests), 4)
+        self.assertEqual(len(guests), 5)
         self.assertEqual(guests[2]["names"], "Mr & Mrs Example, and family")
         self.assertEqual(guests[0], {"code": "aaaa22", "names": "Asha & Ravi", "events": "both", "party": 2})
 
@@ -31,7 +32,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual([g["code"] for g in guests], ["abcd"])
 
     def test_bad_values_fail_without_naming_the_guest(self):
-        for bad in ("x,Meena,wedding,1", "x,Meena,both,0", "x,Meena,both,11", "x,Meena,both,two", ",,both,1", "a!,Meena,both,1"):
+        for bad in ("x,Meena,ceremony,1", "x,Meena,both,0", "x,Meena,both,11", "x,Meena,both,two", ",,both,1", "a!,Meena,both,1"):
             with self.assertRaises(b.GuestListError) as caught:
                 b.parse_guests("code,names,events,party\n" + bad + "\n")
             self.assertNotIn("Meena", str(caught.exception))
@@ -51,7 +52,7 @@ class CodeTests(unittest.TestCase):
         self.assertEqual([g["code"] for g in guests[:2]], ["aaaa22", "bbbb33"])
         self.assertRegex(guests[2]["code"], r"^[a-z0-9]{6}$")
         self.assertEqual(b.assign_codes(guests), 0)
-        self.assertEqual(len({g["code"] for g in guests}), 4)
+        self.assertEqual(len({g["code"] for g in guests}), 5)
 
 
 class RenderTests(unittest.TestCase):
@@ -73,6 +74,16 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(page.count('name="attending"'), 2)
             self.assertIn("wedding reception of</p>", page)
             self.assertIn('data-countdown="2027-02-13T19:00:00+05:30"', page)
+
+    def test_wedding_only_page_has_the_ceremony_and_no_reception(self):
+        page = b.render(TEMPLATE, self.guests[4])
+        for text in ("Dear Kamala", "You are invited to the wedding of</p>", "Wedding Ceremony", "Kochchikade",
+                     "6.42 am to 10.15 am", 'data-countdown="2027-02-12T06:42:00+05:30"', 'data-invite="Wedding only"',
+                     'data-events="Wedding"', "art/temple.jpg"):
+            self.assertIn(text, page)
+        for text in ("Pegasus", "Wattala", "Wedding Reception", "7 pm", "Day one", "art/reception.jpg"):
+            self.assertNotIn(text, page)
+        self.assertEqual(page.count('name="attending"'), 2)
 
     def test_shared_files_hold_no_wedding_details(self):
         for name in ("invite.js", "invite.css"):
@@ -110,7 +121,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;&quot;x&quot;&lt;/script&gt;", page)
 
     def test_nothing_left_unfilled(self):
-        for page in (b.render(TEMPLATE, self.guests[0]), b.render(TEMPLATE, self.guests[1])):
+        for page in (b.render(TEMPLATE, g) for g in self.guests):
             self.assertNotIn("{{", page)
             self.assertNotIn("<!--if:", page)
 

@@ -2,7 +2,7 @@
 
 Static invitation site served by GitHub Pages. Each guest gets a personal page at `/i/<code>/`. Without a guest's code there is no invitation: the root page and any unknown address show a short notice with no event details.
 
-- `templates/invite.html` — the page template. Blocks marked `<!--if:both-->`, `<!--if:reception-->`, `<!--if:couple-->` and `<!--if:group-->` are kept or removed per guest.
+- `templates/invite.html` — the page template. Blocks marked `<!--if:both-->`, `<!--if:reception-->`, `<!--if:wedding-->` (one event only), `<!--if:withwedding-->`, `<!--if:withreception-->` (that event, alone or with the other), `<!--if:couple-->` and `<!--if:group-->` are kept or removed per guest. Blocks may sit inside other blocks.
 - `site/` — files served as they are: `invite.css`, `invite.js`, `art/`, and `index.html` / `404.html` (the notice shown without a code; keep the two the same).
 - `tools/build_invites.py` — builds `_site/` from the template and the guest list.
 - RSVP replies are posted to a Google Form.
@@ -15,7 +15,7 @@ The guest list is confidential and is **never committed** (this repository is pu
 |---|---|
 | `code` | Leave blank. The tool fills it in once; never change it after the link is sent. |
 | `names` | As it should read after "Dear". Quote it if it contains a comma. |
-| `events` | `both` (wedding and reception) or `reception` |
+| `events` | `both` (wedding and reception), `reception` or `wedding` (wedding ceremony only) |
 | `party` | How many people the invitation is for, `1` to `10`. `2` or more adds "Number attending" to the RSVP. |
 
 After editing the list:

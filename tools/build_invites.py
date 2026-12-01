@@ -29,6 +29,10 @@ WEDDING_DESCRIPTION = (
     "Reception: Saturday, 13 February 2027, 7 pm, Pegasus Reef Hotel, Wattala."
 )
 RECEPTION_DESCRIPTION = "Saturday, 13 February 2027, 7 pm onwards. Pegasus Reef Hotel, Wattala."
+CEREMONY_DESCRIPTION = (
+    "Friday, 12 February 2027, muhurtham 6.42 am to 10.15 am. Sri Ponnambalavaneswarar Kovil, Kochchikade."
+)
+EVENTS = ("both", "reception", "wedding")
 
 
 class GuestListError(Exception):
@@ -51,8 +55,8 @@ def parse_guests(text):
         code, events, party = row["code"].lower(), row["events"].lower(), row["party"]
         if not row["names"]:
             raise GuestListError(f"Row {number}: 'names' is empty.")
-        if events not in ("both", "reception"):
-            raise GuestListError(f"Row {number}: 'events' must be 'both' or 'reception'.")
+        if events not in EVENTS:
+            raise GuestListError(f"Row {number}: 'events' must be 'both', 'reception' or 'wedding'.")
         if not (party.isascii() and party.isdigit() and 1 <= int(party) <= MAX_PARTY):
             raise GuestListError(f"Row {number}: 'party' must be a number from 1 to {MAX_PARTY}.")
         if code:
@@ -88,29 +92,45 @@ def guest_url(code):
 
 def render(template, guest):
     """Render the invitation page for one guest."""
-    both = guest["events"] == "both"
-    party = guest["party"]
-    flags = {"both": both, "reception": not both, "couple": party == 2, "group": party > 2}
+    events, party = guest["events"], guest["party"]
+    flags = {
+        "both": events == "both", "reception": events == "reception", "wedding": events == "wedding",
+        "withwedding": events != "reception", "withreception": events != "wedding",
+        "couple": party == 2, "group": party > 2,
+    }
 
     def block(match):
         return match.group(2) if flags[match.group(1)] else ""
 
-    page = re.sub(r"<!--if:(\w+)-->(.*?)<!--/if:\1-->", block, template, flags=re.S)
+    page, previous = template, None
+    while page != previous:  # blocks may sit inside other blocks
+        previous = page
+        page = re.sub(r"<!--if:(\w+)-->(.*?)<!--/if:\1-->", block, page, flags=re.S)
 
     names = guest["names"]
-    occasion = "Wedding" if both else "Wedding Reception"
+    text = {
+        "both": ("Wedding", WEDDING_DESCRIPTION, "2027-02-12T06:42:00+05:30", "Wedding and reception",
+                 "You are invited to the wedding & reception of",
+                 "You are invited to the wedding ceremony and the reception.", "reception.jpg"),
+        "reception": ("Wedding Reception", RECEPTION_DESCRIPTION, "2027-02-13T19:00:00+05:30", "Reception only",
+                      "You are invited to the wedding reception of",
+                      "You are invited to the wedding reception.", "reception.jpg"),
+        "wedding": ("Wedding", CEREMONY_DESCRIPTION, "2027-02-12T06:42:00+05:30", "Wedding only",
+                    "You are invited to the wedding of",
+                    "You are invited to the wedding ceremony.", "temple.jpg"),
+    }[events]
+    occasion, description, countdown, invite_label, hero_lead, invited_line, og_image = text
     values = {
         "names": names,
         "url": guest_url(guest["code"]),
         "title": f"Muralish & Loshini {occasion}",
         "og_title": f"{names}, you are invited | Muralish & Loshini | {occasion}",
-        "description": WEDDING_DESCRIPTION if both else RECEPTION_DESCRIPTION,
-        "countdown": "2027-02-12T06:42:00+05:30" if both else "2027-02-13T19:00:00+05:30",
-        "invite_label": "Wedding and reception" if both else "Reception only",
-        "hero_lead": "You are invited to the wedding & reception of" if both
-        else "You are invited to the wedding reception of",
-        "invited_line": "You are invited to the wedding ceremony and the reception."
-        if both else "You are invited to the wedding reception.",
+        "description": description,
+        "countdown": countdown,
+        "invite_label": invite_label,
+        "hero_lead": hero_lead,
+        "invited_line": invited_line,
+        "og_image": og_image,
     }
     options = "".join(f'<option value="{n}"{" selected" if n == party else ""}>{n}</option>'
                       for n in range(1, party + 1))
@@ -173,9 +193,9 @@ def main(argv=None):
     except GuestListError as error:
         print(f"Guest list problem: {error}", file=sys.stderr)
         return 1
-    wedding = sum(1 for g in guests if g["events"] == "both")
-    print(f"Built {len(guests)} invitation(s): "
-          f"{wedding} wedding and reception, {len(guests) - wedding} reception only.")
+    count = {e: sum(1 for g in guests if g["events"] == e) for e in EVENTS}
+    print(f"Built {len(guests)} invitation(s): {count['both']} wedding and reception, "
+          f"{count['reception']} reception only, {count['wedding']} wedding only.")
     return 0
 
 
