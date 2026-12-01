@@ -27,7 +27,7 @@
     }
   }
 
-  /* ----- Music: a temple bell and a getti melam on opening, then a gentle plucked melody over a drone, all made in the browser ----- */
+  /* ----- Music: a gentle plucked melody over a drone, made in the browser ----- */
   var AC, master, bus, droneBus, musicOn = false;
   var SA = 293.66, RATIOS = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2], BEAT = 0.82;
   var MELODY = [[2,1],[3,1],[4,1],[5,2],[4,1],[3,1],[2,1], [1,1],[2,1],[3,2],[2,1],[1,1],[0,2],
@@ -47,57 +47,6 @@
   }
   function bell(t) {
     [1, 2, 2.76, 5.4].forEach(function (r, i) { tone(bus, 'sine', 620 * r, t, 2.8 - i * 0.5, 0.14 / (i + 1)); });
-  }
-  /* ----- Getti melam: a short burst of thavil and nadaswaram as the doors open ----- */
-  var NOISE;
-  function noise() {
-    if (NOISE) return NOISE;
-    var n = Math.floor(AC.sampleRate * 0.3), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0), i;
-    for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    return (NOISE = buf);
-  }
-  /* Thavil: a deep stick stroke on the right head, or a sharp finger stroke on the left. */
-  function thavil(t, deep, vol) {
-    var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-    s.buffer = noise();
-    f.type = 'bandpass'; f.frequency.value = deep ? 900 : 2600; f.Q.value = deep ? 0.8 : 1.6;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (deep ? 0.12 : 0.07));
-    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + 0.2);
-    if (!deep) return;
-    var o = AC.createOscillator(), og = AC.createGain();
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.25);
-    og.gain.setValueAtTime(vol * 1.6, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-    o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.4);
-  }
-  /* Nadaswaram: a bright, buzzing reed shaken quickly between two notes. */
-  function reed(t, dur, f1, f2, rate, vol) {
-    var bp = AC.createBiquadFilter(), g = AC.createGain(), k;
-    bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.9;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.06);
-    g.gain.setValueAtTime(vol, t + dur - 0.12);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    bp.connect(g); g.connect(bus);
-    ['sawtooth', 'square'].forEach(function (type, i) {
-      var o = AC.createOscillator(), og = AC.createGain();
-      o.type = type; o.detune.value = i * 7; og.gain.value = i ? 0.45 : 1;
-      o.frequency.setValueAtTime(f1, t);
-      for (k = 1; k * rate < dur; k++) o.frequency.setTargetAtTime(k % 2 ? f2 : f1, t + k * rate, 0.012);
-      o.connect(og); og.connect(bp); o.start(t); o.stop(t + dur + 0.05);
-    });
-  }
-  function gettiMelam(t) {
-    var S = SA * 2, at = 0, gap = 0.17, n = 0;
-    while (at < 3.1) {
-      thavil(t + at, n % 4 === 0, 0.22 + 0.38 * at / 3.1);
-      at += gap; gap = Math.max(0.065, gap * 0.95); n++;
-    }
-    thavil(t + 3.2, true, 0.7);
-    reed(t, 1, S, S * 15 / 16, 0.075, 0.1);
-    reed(t + 1, 0.9, S * 9 / 8, S, 0.065, 0.12);
-    reed(t + 1.9, 1.3, S * 5 / 4, S * 9 / 8, 0.055, 0.14);
-    reed(t + 3.2, 0.9, S, S, 1, 0.13);
-    return t + 3.9;
   }
   function scheduleLoop(t0) {
     if (AC.state !== 'running') { setTimeout(function () { scheduleLoop(Math.max(t0, AC.currentTime + 0.2)); }, 1000); return; }
@@ -129,9 +78,8 @@
   function setMusic(on, withBell) {
     if (on && !AC) {
       if (!initAudio()) { musicBtn.hidden = true; return; }
-      var start = AC.currentTime + 0.2;
-      if (withBell) { bell(AC.currentTime + 0.05); start = gettiMelam(AC.currentTime + 0.3); }
-      scheduleLoop(start);
+      if (withBell) bell(AC.currentTime + 0.05);
+      scheduleLoop(AC.currentTime + (withBell ? 1.4 : 0.2));
     }
     musicOn = on;
     musicBtn.classList.toggle('off', !on);
