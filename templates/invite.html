@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{og_title}}">
 <meta property="og:description" content="{{description}}">
-<meta property="og:image" content="https://mcmuralishclint.github.io/art/reception.jpg">
+<meta property="og:image" content="https://mcmuralishclint.github.io/art/{{og_image}}">
 <meta property="og:url" content="{{url}}">
 <meta name="robots" content="noindex">
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -53,6 +53,11 @@
       <p class="time rise">7 pm onwards</p>
       <p class="place rise">Pegasus Reef Hotel, Wattala</p>
       <!--/if:reception-->
+      <!--if:wedding-->
+      <p class="date rise">Friday, 12 February 2027</p>
+      <p class="time rise">Muhurtham 6.42 am</p>
+      <p class="place rise">Kochchikade, Colombo</p>
+      <!--/if:wedding-->
     </div>
     <a class="cue" id="cue" href="#details">Scroll for details <span aria-hidden="true">&darr;</span></a>
   </section>
@@ -84,8 +89,9 @@
 
   <section class="event">
     <div class="wrap">
-      <!--if:both-->
-      <p class="eyebrow">Day one &middot; Friday</p>
+      <!--if:withwedding-->
+      <!--if:both--><p class="eyebrow">Day one &middot; Friday</p><!--/if:both-->
+      <!--if:wedding--><p class="eyebrow">The ceremony</p><!--/if:wedding-->
       <h2>Wedding Ceremony</h2>
       <div class="card">
         <img src="/art/temple.jpg" alt="A painted temple entrance with a tall gopuram, banana trees and a lotus pond">
@@ -101,8 +107,9 @@
           </div>
         </div>
       </div>
-      <p class="eyebrow next">Day two &middot; Saturday</p>
-      <!--/if:both-->
+      <!--/if:withwedding-->
+      <!--if:withreception-->
+      <!--if:both--><p class="eyebrow next">Day two &middot; Saturday</p><!--/if:both-->
       <!--if:reception--><p class="eyebrow">The celebration</p><!--/if:reception-->
       <h2>Wedding Reception</h2>
       <div class="card">
@@ -120,6 +127,7 @@
           </div>
         </div>
       </div>
+      <!--/if:withreception-->
     </div>
   </section>
 
@@ -150,6 +158,10 @@
             <label><input type="radio" name="attending" value="yes" data-events="Reception" checked><span>Accepts with pleasure</span></label>
             <label><input type="radio" name="attending" value="no" data-events="None"><span>Declines with regret</span></label>
             <!--/if:reception-->
+            <!--if:wedding-->
+            <label><input type="radio" name="attending" value="yes" data-events="Wedding" checked><span>Accepts with pleasure</span></label>
+            <label><input type="radio" name="attending" value="no" data-events="None"><span>Declines with regret</span></label>
+            <!--/if:wedding-->
           </div>
         </fieldset>
         <!--if:couple-->
