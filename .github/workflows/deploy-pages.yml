@@ -15,11 +15,11 @@ concurrency:
   group: "pages"
   cancel-in-progress: true
 
+# Build and deploy run as two jobs. GitHub lists a run's artifacts with a
+# delay, so a deploy in the same job as the upload can find none; by the
+# time a second job starts, the upload is listed.
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -39,6 +39,13 @@ jobs:
           path: _site
           retention-days: 1
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
