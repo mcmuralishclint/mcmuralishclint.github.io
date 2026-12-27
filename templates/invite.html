@@ -186,7 +186,16 @@
           <label for="party-count">Number attending</label>
           <select id="party-count" name="party"><!--party-options--></select>
         </div>
-        <!--/if:group-->
+        <!--/if:group--><!--if:stay-->
+        <fieldset class="field" id="stay-field">
+          <legend>Accommodation: choose the dates you need</legend>
+          <div class="choice">
+            <label><input type="checkbox" name="stay" value="11 Feb"><span>Thursday, 11 February</span></label>
+            <label><input type="checkbox" name="stay" value="12 Feb"><span>Friday, 12 February</span></label>
+            <label><input type="checkbox" name="stay" value="13 Feb"><span>Saturday, 13 February</span></label>
+            <label><input type="checkbox" name="stay" value="14 Feb"><span>Sunday, 14 February</span></label>
+          </div>
+        </fieldset><!--/if:stay-->
         <div class="field">
           <label for="guest-message" id="message-label">Your blessings</label>
           <textarea id="guest-message" name="message"></textarea>

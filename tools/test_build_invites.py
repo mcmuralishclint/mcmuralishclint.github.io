@@ -1,3 +1,5 @@
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -25,16 +27,16 @@ class ParseTests(unittest.TestCase):
         guests = b.parse_guests(SAMPLE)
         self.assertEqual(len(guests), 5)
         self.assertEqual(guests[2]["names"], "Mr & Mrs Example, and family")
-        self.assertEqual(guests[0], {"code": "aaaa22", "names": "Asha & Ravi", "events": "both", "party": 2})
+        self.assertEqual(guests[0], {"code": "aaaa22", "names": "Asha & Ravi", "events": "both", "party": 2, "stay": False})
 
     def test_accepts_excel_byte_order_mark_and_blank_lines(self):
         guests = b.parse_guests("﻿Code,Names,Events,Party\n,,,\nabcd,Meena,Reception,1\n")
         self.assertEqual([g["code"] for g in guests], ["abcd"])
 
     def test_bad_values_fail_without_naming_the_guest(self):
-        for bad in ("x,Meena,ceremony,1", "x,Meena,both,0", "x,Meena,both,11", "x,Meena,both,two", ",,both,1", "a!,Meena,both,1"):
+        for bad in ("x,Meena,ceremony,1", "x,Meena,both,0", "x,Meena,both,11", "x,Meena,both,two", "x,Meena,both,1,maybe", ",,both,1", "a!,Meena,both,1"):
             with self.assertRaises(b.GuestListError) as caught:
-                b.parse_guests("code,names,events,party\n" + bad + "\n")
+                b.parse_guests("code,names,events,party,stay\n" + bad + "\n")
             self.assertNotIn("Meena", str(caught.exception))
             self.assertIn("Row 2", str(caught.exception))
 
@@ -103,6 +105,15 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("Both of us", page)
         self.assertNotIn("party-count", b.render(TEMPLATE, self.guests[2]))
 
+    def test_only_guests_marked_stay_choose_accommodation_dates(self):
+        for guest in self.guests:
+            self.assertNotIn("ccommodation", b.render(TEMPLATE, guest))
+        guest = b.parse_guests("code,names,events,party,stay\nabcd,Asha & Ravi,both,2,yes\n")[0]
+        page = b.render(TEMPLATE, guest)
+        self.assertIn('id="stay-field"', page)
+        for day in (11, 12, 13, 14):
+            self.assertIn(f'name="stay" value="{day} Feb"', page)
+
     def test_every_page_asks_for_a_reply_by_the_first_of_january(self):
         for guest in self.guests:
             self.assertIn("Kindly reply by 1 January 2027.", b.render(TEMPLATE, guest))
@@ -138,6 +149,14 @@ class BuildTests(unittest.TestCase):
             self.assertTrue((out / "invite.js").is_file())
             self.assertTrue((out / "art" / "temple.jpg").is_file())
             self.assertEqual(sorted(p.name for p in (out / "i").iterdir()), sorted(g["code"] for g in guests))
+
+    def test_assigning_codes_keeps_the_stay_column(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "guests.csv"
+            path.write_text("code,names,events,party,stay\n,Asha,both,2,yes\n,Meena,both,1,\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(b.main(["--guests", str(path), "--assign-codes", "--out", str(Path(folder) / "out")]), 0)
+            self.assertEqual([g["stay"] for g in b.parse_guests(path.read_text(encoding="utf-8"))], [True, False])
 
     def test_build_refuses_rows_without_codes(self):
         with tempfile.TemporaryDirectory() as folder:

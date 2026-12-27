@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://mcmuralishclint.github.io"
 COLUMNS = ["code", "names", "events", "party"]
+STAY_COLUMN = "stay"  # optional: "yes" asks this guest which dates they need accommodation
 CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # no look-alikes (i, l, o, 0, 1)
 CODE_PATTERN = re.compile(r"^[a-z0-9]{4,12}$")
 MAX_PARTY = 10
@@ -59,13 +60,17 @@ def parse_guests(text):
             raise GuestListError(f"Row {number}: 'events' must be 'both', 'reception' or 'wedding'.")
         if not (party.isascii() and party.isdigit() and 1 <= int(party) <= MAX_PARTY):
             raise GuestListError(f"Row {number}: 'party' must be a number from 1 to {MAX_PARTY}.")
+        stay = row.get(STAY_COLUMN, "").lower()
+        if stay not in ("", "yes", "no"):
+            raise GuestListError(f"Row {number}: 'stay' must be 'yes', 'no' or blank.")
         if code:
             if not CODE_PATTERN.match(code):
                 raise GuestListError(f"Row {number}: 'code' must be 4 to 12 letters or digits.")
             if code in seen:
                 raise GuestListError(f"Row {number}: 'code' is used by an earlier row.")
             seen.add(code)
-        guests.append({"code": code, "names": row["names"], "events": events, "party": int(party)})
+        guests.append({"code": code, "names": row["names"], "events": events, "party": int(party),
+                       "stay": stay == "yes"})
     return guests
 
 
@@ -97,6 +102,7 @@ def render(template, guest):
         "both": events == "both", "reception": events == "reception", "wedding": events == "wedding",
         "withwedding": events != "reception", "withreception": events != "wedding",
         "couple": party == 2, "group": party > 2,
+        "stay": guest.get("stay", False),
     }
 
     def block(match):
@@ -183,7 +189,8 @@ def main(argv=None):
 
         if args.assign_codes:
             added = assign_codes(guests)
-            write_csv(path, COLUMNS, [[g["code"], g["names"], g["events"], g["party"]] for g in guests])
+            write_csv(path, COLUMNS + [STAY_COLUMN],
+                      [[g["code"], g["names"], g["events"], g["party"], "yes" if g["stay"] else ""] for g in guests])
             links = path.with_name("guest-links.csv")
             write_csv(links, ["names", "events", "link"],
                       [[g["names"], g["events"], guest_url(g["code"])] for g in guests])
