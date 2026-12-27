@@ -178,13 +178,7 @@
   form.addEventListener('change', function () {
     var coming = picked().value !== 'no';
     if (partyField) partyField.hidden = !coming;
-    if (stayField) {
-      stayField.hidden = !coming;
-      var checkIn = Number(form.checkin.value), checkOut = form.checkout;
-      document.getElementById('check-out-field').hidden = !checkIn;
-      Array.from(checkOut.options).forEach(function (o) { o.disabled = Number(o.value) <= checkIn; });
-      if (Number(checkOut.value) <= checkIn) checkOut.value = String(checkIn + 1);
-    }
+    if (stayField) stayField.hidden = !coming;
     messageLabel.textContent = coming ? 'Your blessings' : 'A note for the couple';
     sendBtn.textContent = coming ? 'Send blessings and RSVP' : 'Send reply';
   });
@@ -205,9 +199,7 @@
     body.append(FIELDS.attending, coming ? 'Accepts' : 'Declines');
     var message = form.message.value.trim();
     if (stayField && coming) { // the Google Form has no question for this, so it goes with the message
-      var from = form.checkin.value, to = form.checkout.value, nights = to - from;
-      var stay = from ? 'check-in ' + from + ' Feb, check-out ' + to + ' Feb (' + nights + (nights === 1 ? ' night)' : ' nights)') : 'not needed';
-      message = 'Accommodation: ' + stay + (message ? '\n' + message : '');
+      message = 'Accommodation: ' + form.stay.value + (message ? '\n' + message : '');
     }
     body.append(FIELDS.message, message || '-');
     add('invitation', (page.guest || 'General link') + ' (' + page.invite + ')');

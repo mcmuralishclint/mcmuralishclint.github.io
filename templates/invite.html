@@ -190,23 +190,9 @@
         <fieldset class="field" id="stay-field">
           <legend>Accommodation</legend>
           <div class="choice">
-            <div class="field">
-              <label for="check-in">Check-in</label>
-              <select id="check-in" name="checkin">
-                <option value="" selected>Not needed</option>
-                <option value="11">Thursday, 11 February</option>
-                <option value="12">Friday, 12 February</option>
-                <option value="13">Saturday, 13 February</option>
-              </select>
-            </div>
-            <div class="field" id="check-out-field" hidden>
-              <label for="check-out">Check-out</label>
-              <select id="check-out" name="checkout">
-                <option value="12">Friday, 12 February</option>
-                <option value="13">Saturday, 13 February</option>
-                <option value="14" selected>Sunday, 14 February</option>
-              </select>
-            </div>
+            <label><input type="radio" name="stay" value="check-in 11 Feb, check-out 14 Feb (3 nights)"><span>Check-in 11 Feb, check-out 14 Feb</span></label>
+            <label><input type="radio" name="stay" value="check-in 12 Feb, check-out 14 Feb (2 nights)"><span>Check-in 12 Feb, check-out 14 Feb</span></label>
+            <label><input type="radio" name="stay" value="not needed" checked><span>Not needed</span></label>
           </div>
         </fieldset><!--/if:stay-->
         <div class="field">

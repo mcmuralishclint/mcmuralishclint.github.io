@@ -130,7 +130,7 @@ h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 50
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field label, .field legend { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); padding: 0; }
 .field legend { margin-bottom: 6px; }
-#stay-field[hidden], #check-out-field[hidden] { display: none; }
+#stay-field[hidden] { display: none; }
 .field input[type="text"], .field input[type="tel"], .field select, .field textarea { font: inherit; color: var(--ink); background: #fff; border: 1px solid #D9C7A3; border-radius: 8px; padding: 10px 12px; width: 100%; }
 .field textarea { resize: vertical; min-height: 84px; }
 .choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }

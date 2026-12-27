@@ -112,10 +112,8 @@ class RenderTests(unittest.TestCase):
         guest = b.parse_guests("code,names,events,party,stay\nabcd,Asha & Ravi,both,2,yes\n")[0]
         page = b.render(TEMPLATE, guest)
         self.assertIn('id="stay-field"', page)
-        check_in, check_out = (re.search(rf'<select id="{name}".*?</select>', page, re.S).group(0)
-                               for name in ("check-in", "check-out"))
-        self.assertEqual(re.findall(r'value="(\d*)"', check_in), ["", "11", "12", "13"])
-        self.assertEqual(re.findall(r'value="(\d*)"', check_out), ["12", "13", "14"])
+        self.assertEqual(re.findall(r'name="stay" value="([^"]*)"', page), [
+            "check-in 11 Feb, check-out 14 Feb (3 nights)", "check-in 12 Feb, check-out 14 Feb (2 nights)", "not needed"])
 
     def test_every_page_asks_for_a_reply_by_the_first_of_january(self):
         for guest in self.guests:
