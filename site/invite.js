@@ -172,11 +172,13 @@
   var sendBtn = document.getElementById('send');
   var messageLabel = document.getElementById('message-label');
   var partyField = document.getElementById('party-field');
+  var stayField = document.getElementById('stay-field');
   function picked() { return form.querySelector('input[name="attending"]:checked'); }
   function say(kind, text) { note.hidden = false; note.className = 'note ' + kind; note.textContent = text; }
   form.addEventListener('change', function () {
     var coming = picked().value !== 'no';
     if (partyField) partyField.hidden = !coming;
+    if (stayField) stayField.hidden = !coming;
     messageLabel.textContent = coming ? 'Your blessings' : 'A note for the couple';
     sendBtn.textContent = coming ? 'Send blessings and RSVP' : 'Send reply';
   });
@@ -195,7 +197,12 @@
     body.append(FIELDS.name, name);
     body.append(FIELDS.phone, form.phone.value.trim() || '-');
     body.append(FIELDS.attending, coming ? 'Accepts' : 'Declines');
-    body.append(FIELDS.message, form.message.value.trim() || '-');
+    var message = form.message.value.trim();
+    if (stayField && coming) { // the Google Form has no question for this, so it goes with the message
+      var dates = Array.from(form.querySelectorAll('input[name="stay"]:checked'), function (box) { return box.value; });
+      message = 'Accommodation: ' + (dates.join(', ') || 'no dates chosen') + (message ? '\n' + message : '');
+    }
+    body.append(FIELDS.message, message || '-');
     add('invitation', (page.guest || 'General link') + ' (' + page.invite + ')');
     add('events', answer.dataset.events);
     add('party', !coming ? '0' : partyField ? form.party.value : page.guest ? '1' : '-');
