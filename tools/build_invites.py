@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://mcmuralishclint.github.io"
 COLUMNS = ["code", "names", "events", "party"]
-STAY_COLUMN = "stay"  # optional: "yes" asks this guest which dates they need accommodation
+STAY_COLUMN = "stay"  # optional: "yes" asks this guest for accommodation check-in and check-out
 CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # no look-alikes (i, l, o, 0, 1)
 CODE_PATTERN = re.compile(r"^[a-z0-9]{4,12}$")
 MAX_PARTY = 10

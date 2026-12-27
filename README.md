@@ -17,7 +17,7 @@ The guest list is confidential and is **never committed** (this repository is pu
 | `names` | As it should read after "Dear". Quote it if it contains a comma. |
 | `events` | `both` (wedding and reception), `reception` or `wedding` (wedding ceremony only) |
 | `party` | How many people the invitation is for, `1` to `10`. `2` or more adds "Number attending" to the RSVP. |
-| `stay` | Optional. `yes` asks which dates, 11 to 14 February, the guest needs accommodation. The answer arrives at the start of their message in the Google Form. |
+| `stay` | Optional. `yes` asks for accommodation check-in and check-out dates, from 11 to 14 February. The answer arrives at the start of their message in the Google Form. |
 
 After editing the list:
 

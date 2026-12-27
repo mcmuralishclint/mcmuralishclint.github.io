@@ -1,5 +1,6 @@
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -105,14 +106,16 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("Both of us", page)
         self.assertNotIn("party-count", b.render(TEMPLATE, self.guests[2]))
 
-    def test_only_guests_marked_stay_choose_accommodation_dates(self):
+    def test_only_guests_marked_stay_choose_accommodation(self):
         for guest in self.guests:
             self.assertNotIn("ccommodation", b.render(TEMPLATE, guest))
         guest = b.parse_guests("code,names,events,party,stay\nabcd,Asha & Ravi,both,2,yes\n")[0]
         page = b.render(TEMPLATE, guest)
         self.assertIn('id="stay-field"', page)
-        for day in (11, 12, 13, 14):
-            self.assertIn(f'name="stay" value="{day} Feb"', page)
+        check_in, check_out = (re.search(rf'<select id="{name}".*?</select>', page, re.S).group(0)
+                               for name in ("check-in", "check-out"))
+        self.assertEqual(re.findall(r'value="(\d*)"', check_in), ["", "11", "12", "13"])
+        self.assertEqual(re.findall(r'value="(\d*)"', check_out), ["12", "13", "14"])
 
     def test_every_page_asks_for_a_reply_by_the_first_of_january(self):
         for guest in self.guests:
