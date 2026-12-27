@@ -199,8 +199,7 @@
     body.append(FIELDS.attending, coming ? 'Accepts' : 'Declines');
     var message = form.message.value.trim();
     if (stayField && coming) { // the Google Form has no question for this, so it goes with the message
-      var dates = Array.from(form.querySelectorAll('input[name="stay"]:checked'), function (box) { return box.value; });
-      message = 'Accommodation: ' + (dates.join(', ') || 'no dates chosen') + (message ? '\n' + message : '');
+      message = 'Accommodation: ' + form.stay.value + (message ? '\n' + message : '');
     }
     body.append(FIELDS.message, message || '-');
     add('invitation', (page.guest || 'General link') + ' (' + page.invite + ')');
