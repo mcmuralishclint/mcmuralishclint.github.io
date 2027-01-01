@@ -115,9 +115,9 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(re.findall(r'name="stay" value="([^"]*)"', page), [
             "check-in 11 Feb, check-out 14 Feb (3 nights)", "check-in 12 Feb, check-out 14 Feb (2 nights)", "not needed"])
 
-    def test_every_page_asks_for_a_reply_by_the_first_of_january(self):
+    def test_every_page_asks_for_a_reply_by_15_january(self):
         for guest in self.guests:
-            self.assertIn("Kindly reply by 1 January 2027.", b.render(TEMPLATE, guest))
+            self.assertIn("Kindly reply by 15 January 2027.", b.render(TEMPLATE, guest))
 
     def test_pages_without_a_code_give_nothing_away(self):
         # The root page and the not-found page must not work as an invitation.
